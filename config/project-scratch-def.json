@@ -1,0 +1,29 @@
+{
+  "orgName": "mclements public sector development",
+  "edition": "Developer",
+  "features": [
+    "EnableSetPasswordInApi",
+    "ServiceCloud",
+    "Communities",
+    "LightningServiceConsole", "PersonAccounts", "PSSAssetManagement", "PublicSectorAccess", "PublicSectorSiteTemplate"
+  ],
+  "settings": {
+    "lightningExperienceSettings": {
+      "enableS1DesktopEnabled": true
+    },
+    "mobileSettings": {
+      "enableS1EncryptedStoragePref2": false
+    },
+    "communitiesSettings": {
+      "enableNetworksEnabled": true
+    },
+    "industriesSettings": {
+      "enableIndustriesAssessment": true,
+      "enableDiscoveryFrameworkMetadata": true
+    },
+    "mapAndLocationSettings": {
+      "enableAddressAutoComplete": true,
+      "enableMapsAndLocation": true
+    }
+  }
+}

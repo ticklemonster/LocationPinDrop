@@ -1,0 +1,39 @@
+<template>
+    <lightning-card title="Update Location with Google Maps" icon-name="utility:location">
+        <div class="slds-box slds-theme_default" style="padding: 0; margin: 0">
+            <iframe src="/apex/c__GoogleMapVf" onload={iframeLoaded}>
+            </iframe>
+        </div>
+        <div lwc:if={showDetailPane} class="slds-m-around_small">
+            <table>
+              <thead>
+                <tr>
+                    <th>Latitude</th>
+                    <th>Longitude</th>
+                    <th>Street</th>
+                    <th>City</th>
+                    <th>State</th>
+                    <th>Postcode</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                    <td>{latitude}</td>
+                    <td>{longitude}</td>
+                    <td>{street}</td>
+                    <td>{city}</td>
+                    <td>{state}</td>
+                    <td>{postcode}</td>
+                </tr>
+              </tbody>
+            </table>
+        </div>
+        <div slot="footer">
+            <lightning-button-group>
+                <lightning-button label="Reset" variant="neutral" onclick={handleReset}></lightning-button>
+                <lightning-button label="Find my location" variant="neutral" disabled={isLocating} onclick={handleLocate}></lightning-button>
+                <lightning-button label="Save" variant="border-filled" onclick={handleSave} disabled={isUnchanged}></lightning-button>
+            </lightning-button-group>
+        </div>
+    </lightning-card>
+</template>

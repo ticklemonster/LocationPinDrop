@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>65.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Google Maps Pin Drop for Location</masterLabel>
+    <description>A Pin Drop component for configuring the Location object. Uses Google Maps and requires an API Key.</description>
+    <isExposed>true</isExposed>
+    <targets>
+        <target>lightning__RecordPage</target>
+        <target>lightningCommunity__Default</target>
+        <target>lightningCommunity__Page</target>
+        <target>lightning__FlowScreen</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__RecordPage">
+            <objects>
+                <object>Location</object>
+            </objects>
+            <property name="showDetailPane" type="Boolean" default="true" label="Show detail panel" description="Show the current location detail below the map" />
+            <property name="showLocationSearch" type="Boolean" default="false" label="Show the search control" description="Show the geolocation search control on the map" />
+            <property name="updateAddress" type="Boolean" default="false" label="Auto update address" description="Update the related Address when clicking on the map (without pressing save)" />
+            <property name="updateGeolocation" type="Boolean" default="false" label="Auto update Location" description="Update record Location latitude and longitude when clicking on the map (without pressing save)" />
+        </targetConfig>
+        <targetConfig targets="lightningCommunity__Default">
+            <property name="recordId" type="String" label="The Location recordId to show / update" description="Use {!recordId} to show the current page record" />
+            <property name="showDetailPane" type="Boolean" default="false" label="Show detail panel" description="Show the current location detail below the map" />
+            <property name="showLocationSearch" type="Boolean" default="false" label="Show the search control" description="Show the geolocation search control on the map" />
+            <property name="updateAddress" type="Boolean" default="false" label="Auto update address" description="Update the related Address when clicking on the map (without pressing save)" />
+            <property name="updateGeolocation" type="Boolean" default="false" label="Auto update Location" description="Update record Location latitude and longitude when clicking on the map (without pressing save)" />
+        </targetConfig>
+        <targetConfig targets="lightning__FlowScreen">
+            <property name="recordId" type="String" label="The Location recordId to show / update" role="inputOnly" />
+            <property name="showDetailPane" type="Boolean" default="true" label="Show the current location detail below the map?" role="inputOnly"/>
+            <property name="showLocationSearch" type="Boolean" default="false" label="Show the search control" description="Show the geolocation search control on the map" />
+            <property name="updateAddress" type="Boolean" default="false" label="Auto update address" description="Update the related Address when clicking on the map (without pressing save)" role="inputOnly"/>
+            <property name="updateGeolocation" type="Boolean" default="false" label="Auto update Location" description="Update record Location latitude and longitude when clicking on the map (without pressing save)" role="inputOnly"/>
+            <property name="street" type="String" label="Street"/>
+            <property name="city" type="String" label="City" />
+            <property name="state" type="String" label="State" />
+            <property name="postcode" type="String" label="Postal Code" />
+            <property name="country" type="String" label="Country" />
+            <property name="latitude" type="String" label="Latitude" />
+            <property name="longitude" type="String" label="Longitude" />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

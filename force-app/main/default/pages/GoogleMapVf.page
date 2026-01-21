@@ -1,0 +1,186 @@
+<apex:page showHeader="false" sidebar="false" standardStylesheets="false">
+    <script src="https://maps.googleapis.com/maps/api/js?key={!$Setup.Pin_Drop_Settings__c.Maps_Api_Key__c}&v=quarterly&libraries=marker,places&loading=async&callback=initMap"></script>
+
+    <style>
+        html, body, #map { height: 100%; margin: 0; padding: 0; }
+    </style>    
+    
+    <div id="map"></div>
+
+    <script>
+        const DEFAULT_LOCATION = { lat: -31.9523, lng: 115.8613 };    // Perth, WA
+        const DEFAULT_ZOOM = 12;
+        const LOCATED_ZOOM = 18;
+        let map;
+        let marker;
+        let infoWindow;
+        let geocoder;
+    
+        async function initMap() {
+            const [{ Map, InfoWindow }, { Geocoder }, { AdvancedMarkerElement }] = await Promise.all([
+                google.maps.importLibrary('maps'),
+                google.maps.importLibrary('geocoding'),
+                google.maps.importLibrary('marker'),
+            ]);
+            
+            map = new google.maps.Map(document.getElementById("map"), {
+                center: DEFAULT_LOCATION,
+                zoom: DEFAULT_ZOOM,
+                clickableIcons: false,
+                streetViewControl: false,
+                mapId: 'DEMO_MAP_ID'
+            });
+
+            geocoder = new Geocoder();
+
+            // create one shared marker and info window but don't display
+            marker = new AdvancedMarkerElement({
+                gmpClickable: true,
+                map: map
+            });    
+            infoWindow = new InfoWindow();
+            marker.addListener('click', () => {
+                console.debug('marker click event', event);
+                infoWindow.open({ map }, marker);
+            });    
+
+            // Send coordinates back to LWC on click
+            map.addListener('click', (event) => {
+                console.debug('map click event', event);
+                infoWindow.close();
+                marker.position = { lat: event.latLng.lat(), lng: event.latLng.lng() };
+                marker.title = 'searching...';
+                sendLatLng(marker.position);
+                sendAddress(null);
+                geocodeLatLng(marker.position);
+            });
+        }
+
+
+        function setMarker(latlng, title, address) {
+            if (marker) {
+                // hide the infowindow
+                infoWindow.close();
+
+                if (latlng && latlng.lat && latlng.lng) {
+                    // update the existing marker and popup
+                    marker.position = latlng;
+                    marker.title = title;
+                } else {
+                    // hide the marker
+                    marker.position = null;
+                }
+
+                if (address && (address.street || address.city || address.state || address.postcode)) {
+                    // update the infoWindow and show it again
+                    infoWindow.setHeaderContent(buildContent(address));
+                    infoWindow.open({ map }, marker);
+                } 
+                else if (title) {
+                    infoWindow.setHeaderContent(title);
+                    infoWindow.open({ map }, marker);
+                } 
+
+                if (latlng && latlng.lat && latlng.lng && (!address || (!address.street && !address.city && !address.postcode && !address.state))) {
+                    geocodeLatLng(latlng);
+                }
+
+                if (address && (address.street || address.city || address.state || address.postcode) && !(latlng && latlng.lat && latlng.lng)) {
+                    geocodeAddress(`${address.street}, ${address.city} ${address.postcode} ${address.state}, ${address.country}`);
+                }
+
+            } 
+        }
+        function buildContent(address) {
+            if (address.street || address.city || address.postcode) {
+                const content = document.createElement('div');
+                content.innerHTML = `<p>${address.street}<br/>${address.city} ${address.postcode} ${address.state}</p>`;
+                return content;
+            }
+
+            return address.toString();
+        }
+
+        function geocodeLatLng(latlng) {
+            console.log(`geocodeLatLng(${latlng.lat},${latlng.lng})`);
+            geocoder.geocode({ location: latlng }, (results, status) => {
+                if (status == 'OK') {
+                    console.log('Geocode successful.  Address: ' + results[0].formatted_address, results[0]);
+                    
+                    // attempt to extract address component from the result...
+                    address = {
+                        formatted_address: results[0].formatted_address,
+                        street: results[0].address_components.find(v => v.types.includes('street_number'))?.long_name +
+                            ' ' + results[0].address_components.find(v => v.types.includes('route'))?.long_name,
+                        city: results[0].address_components.find(v => v.types.includes('locality'))?.long_name,
+                        state: results[0].address_components.find(v => v.types.includes('administrative_area_level_1'))?.long_name,
+                        postcode: results[0].address_components.find(v => v.types.includes('postal_code'))?.long_name,
+                        country: results[0].address_components.find(v => v.types.includes('country'))?.long_name,
+                    };
+
+                    // update the title and window content
+                    marker.title = results[0].formatted_address;
+                    infoWindow.close();
+                    infoWindow.setHeaderContent(buildContent(address));
+                    infoWindow.open({ map }, marker);
+
+                    // send the address detail to the LWC
+                    sendAddress(address);
+                    
+                } else {
+                    console.error('Geoding error: ', status);
+                }
+            })
+        }
+
+        function geocodeAddress(address) {
+            console.log(`geocodeAddress(${address})`);
+            geocoder.geocode({ address }, (results, status) => {
+                if (status == 'OK') {
+                    const latlng = { lat: results[0].geometry.location.lat(), lng: results[0].geometry.location.lng() };
+                    console.log('Geocode successful.  Latlng', latlng);
+                    map.setCenter(latlng);
+                    map.setZoom(LOCATED_ZOOM);
+                    marker.title = results[0].formatted_address;
+                    marker.position = latlng;
+                    infoWindow.close();
+                    infoWindow.setContent(results[0].formatted_address);
+                    infoWindow.open({ map }, marker);
+                    sendLatLng(latlng);
+                } else {
+                    console.error('Geoding error: ', status);
+                }
+            })
+        }
+
+        function sendLatLng(latlng) {
+            const payload = {type: 'POSITION', latitude: latlng.lat, longitude: latlng.lng };
+            // '*' is used for demo; in production, use your specific Salesforce domain
+            parent.postMessage(payload, '*');
+        }
+         function sendAddress(address) {
+            const payload = {type: 'ADDRESS', address };
+            // '*' is used for demo; in production, use your specific Salesforce domain
+            parent.postMessage(payload, '*');
+        }
+
+        // Listen for events from the LWC for data handling.
+        // SET_VIEW includes initial coordinates from LWC.
+        window.addEventListener('message', (event) => {
+            if (event.data.type === 'SET_VIEW') {
+                console.debug('Received SET_VIEW message:', event.data);
+
+                if (event.data.position && event.data.position.lat && event.data.position.lng) {
+                    map.setCenter(event.data.position);
+                    map.setZoom(LOCATED_ZOOM);
+                    setMarker(event.data.position, event.data.title, event.data.address);
+                }
+                else if (event.data.title) {
+                    // assumes the title is a formatted address
+                    geocodeAddress(event.data.title);
+                }
+
+            }
+        });
+    </script>
+</apex:page>

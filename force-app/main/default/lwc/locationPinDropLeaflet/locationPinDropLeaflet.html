@@ -1,0 +1,32 @@
+<template>
+    <lightning-card title="Location Map">
+        <div class="slds-box slds-theme_default leaflet"></div> 
+        <div lwc:if={showDetailPane} class="slds-m-around_small">
+            <table>
+                <thead><tr>
+                    <th>Latitude</th>
+                    <th>Longitude</th>
+                    <th>Street</th>
+                    <th>City</th>
+                    <th>State</th>
+                    <th>Postcode</th>
+                </tr></thead>
+                <tbody><tr>
+                    <td>{latitude}</td>
+                    <td>{longitude}</td>
+                    <td>{street}</td>
+                    <td>{city}</td>
+                    <td>{state}</td>
+                    <td>{postcode}</td>
+                </tr></tbody>
+            </table>
+        </div>
+        <div slot="footer">
+            <lightning-button-group>
+                <lightning-button variant="Neutral" label="Reset" onclick={actionReset}></lightning-button>
+                <lightning-button variant="Neutral" label="Find my location" disabled={isLocating} onclick={actionLocate}></lightning-button>
+                <lightning-button variant="Brand" icon-name="utility:save" label="Save" onclick={actionSave} disabled={saveDisabled}></lightning-button> 
+            </lightning-button-group>
+        </div>
+    </lightning-card>
+</template>
